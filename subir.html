@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subir publicación | PDLC-PET</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #fbf9fd;
+            color: #2b2633;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+        }
+        .caja {
+            background: #ffffff;
+            border: 1px solid #e6e1ed;
+            border-radius: 18px;
+            padding: 24px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 8px 24px rgba(150, 135, 176, 0.12);
+        }
+        h1 {
+            margin: 0 0 18px;
+            font-size: 1.4rem;
+            color: #7a6c94;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-top: 14px;
+            margin-bottom: 6px;
+        }
+        input, textarea, button {
+            width: 100%;
+            box-sizing: border-box;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+        input, textarea {
+            border: 1px solid #d8d0e6;
+            padding: 10px 12px;
+            background: #fdfcff;
+        }
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+        button {
+            margin-top: 18px;
+            padding: 13px;
+            border: none;
+            background: #9687B0;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        #estado {
+            margin-top: 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="caja">
+        <h1>Publicar en redes</h1>
+        <form id="formSubida">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" name="password" required>
+
+            <label for="caption">Texto / descripción</label>
+            <textarea id="caption" name="caption" placeholder="Escribe el mensaje para tus redes..." required></textarea>
+
+            <label for="archivo">Foto o video</label>
+            <input type="file" id="archivo" name="archivo" accept="image/*,video/*" required>
+
+            <button type="submit" id="btnEnviar">Publicar ahora</button>
+        </form>
+        <div id="estado"></div>
+    </div>
+
+    <script>
+        // Pega aquí tu URL completa del webhook de Make
+        const WEBHOOK_URL = "https://hook.us2.make.com/b5hwcge8wew6p0ahbwtsdrhg...";
+        // Cambia esta contraseña por la tuya
+        const CLAVE_ESPERADA = "k6j5g2k";
+
+        const form = document.getElementById("formSubida");
+        const estado = document.getElementById("estado");
+        const btnEnviar = document.getElementById("btnEnviar");
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const password = document.getElementById("password").value;
+            const caption = document.getElementById("caption").value.trim();
+            const archivo = document.getElementById("archivo").files[0];
+
+            if (password !== CLAVE_ESPERADA) {
+                estado.style.color = "#b42318";
+                estado.textContent = "Contraseña incorrecta.";
+                return;
+            }
+
+            if (!archivo) {
+                estado.style.color = "#b42318";
+                estado.textContent = "Selecciona una foto o un video.";
+                return;
+            }
+
+            const datos = new FormData();
+            datos.append("password", password);
+            datos.append("caption", caption);
+            datos.append("archivo", archivo);
+
+            btnEnviar.disabled = true;
+            estado.style.color = "#7a6c94";
+            estado.textContent = "Enviando a Make...";
+
+            try {
+                const respuesta = await fetch(WEBHOOK_URL, {
+                    method: "POST",
+                    body: datos
+                });
+
+                if (respuesta.ok) {
+                    estado.style.color = "#15803d";
+                    estado.textContent = "Enviado correctamente a Make.";
+                    form.reset();
+                } else {
+                    estado.style.color = "#b42318";
+                    estado.textContent = "Make respondió con error (" + respuesta.status + ").";
+                }
+            } catch (error) {
+                estado.style.color = "#b42318";
+                estado.textContent = "No se pudo conectar con Make.";
+            } finally {
+                btnEnviar.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
