@@ -1,153 +1,160 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Subir publicación | PDLC-PET</title>
-    <style>
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background: #fbf9fd;
-            color: #2b2633;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 16px;
-        }
-        .caja {
-            background: #ffffff;
-            border: 1px solid #e6e1ed;
-            border-radius: 18px;
-            padding: 24px;
-            width: 100%;
-            max-width: 440px;
-            box-shadow: 0 8px 24px rgba(150, 135, 176, 0.12);
-        }
-        h1 {
-            margin: 0 0 18px;
-            font-size: 1.4rem;
-            color: #7a6c94;
-        }
-        label {
-            display: block;
-            font-weight: 600;
-            margin-top: 14px;
-            margin-bottom: 6px;
-        }
-        input, textarea, button {
-            width: 100%;
-            box-sizing: border-box;
-            border-radius: 10px;
-            font-size: 1rem;
-        }
-        input, textarea {
-            border: 1px solid #d8d0e6;
-            padding: 10px 12px;
-            background: #fdfcff;
-        }
-        textarea {
-            min-height: 90px;
-            resize: vertical;
-        }
-        button {
-            margin-top: 18px;
-            padding: 13px;
-            border: none;
-            background: #9687B0;
-            color: #fff;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        button:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-        #estado {
-            margin-top: 14px;
-            font-size: 0.95rem;
-            font-weight: 600;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Publicar en redes</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #f3f4f6;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 20px; font-size: 1.4rem; color: #111827; }
+    label { display: block; margin: 14px 0 6px; font-weight: 600; color: #374151; font-size: 0.92rem; }
+    input[type="password"], textarea, input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 8px;
+      background: #7c69ef;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg {
+      margin-top: 14px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      min-height: 20px;
+    }
+    .ok { color: #15803d; }
+    .err { color: #b91c1c; }
+  </style>
 </head>
 <body>
-    <div class="caja">
-        <h1>Publicar en redes</h1>
-        <form id="formSubida">
-            <label for="password">Contraseña</label>
-            <input type="password" id="password" name="password" required>
+  <main class="card">
+    <h1>Publicar en redes</h1>
 
-            <label for="caption">Texto / descripción</label>
-            <textarea id="caption" name="caption" placeholder="Escribe el mensaje para tus redes..." required></textarea>
+    <form id="publishForm">
+      <label for="password">Contraseña</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password" />
 
-            <label for="archivo">Foto o video</label>
-            <input type="file" id="archivo" name="archivo" accept="image/*,video/*" required>
+      <label for="caption">Texto / descripción</label>
+      <textarea id="caption" name="caption" placeholder="Escribe tu publicación..."></textarea>
 
-            <button type="submit" id="btnEnviar">Publicar ahora</button>
-        </form>
-        <div id="estado"></div>
-    </div>
+      <label for="media">Foto o video (opcional)</label>
+      <input id="media" name="media" type="file" accept="image/*,video/*" />
 
-    <script>
-        // Pega aquí tu URL completa del webhook de Make
-        const WEBHOOK_URL = "https://hook.us2.make.com/b5hwcge8wew6p0ahbwtsdrhg...";
-        // Cambia esta contraseña por la tuya
-        const CLAVE_ESPERADA = "k6j5g2k";
+      <button id="submitBtn" type="submit">Publicar ahora</button>
+      <div id="statusMsg" class="msg" aria-live="polite"></div>
+    </form>
+  </main>
 
-        const form = document.getElementById("formSubida");
-        const estado = document.getElementById("estado");
-        const btnEnviar = document.getElementById("btnEnviar");
+  <script>
+    const WEBHOOK_URL = "https://hook.us2.make.com/b5hwcge8wew6p0ahbwtsdrhgfx8xje4l";
+    const VALID_PASS = "k6j5g2k";
 
-        form.addEventListener("submit", async (e) => {
-            e.preventDefault();
+    const form = document.getElementById("publishForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
 
-            const password = document.getElementById("password").value;
-            const caption = document.getElementById("caption").value.trim();
-            const archivo = document.getElementById("archivo").files[0];
+    function setMessage(text, isError = false) {
+      statusMsg.textContent = text;
+      statusMsg.className = "msg " + (isError ? "err" : "ok");
+    }
 
-            if (password !== CLAVE_ESPERADA) {
-                estado.style.color = "#b42318";
-                estado.textContent = "Contraseña incorrecta.";
-                return;
-            }
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          const commaIndex = result.indexOf(",");
+          resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
+        };
+        reader.onerror = () => reject(new Error("No se pudo leer el archivo."));
+        reader.readAsDataURL(file);
+      });
+    }
 
-            if (!archivo) {
-                estado.style.color = "#b42318";
-                estado.textContent = "Selecciona una foto o un video.";
-                return;
-            }
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
 
-            const datos = new FormData();
-            datos.append("password", password);
-            datos.append("caption", caption);
-            datos.append("archivo", archivo);
+      const password = document.getElementById("password").value.trim();
+      const caption = document.getElementById("caption").value.trim();
+      const fileInput = document.getElementById("media");
+      const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
 
-            btnEnviar.disabled = true;
-            estado.style.color = "#7a6c94";
-            estado.textContent = "Enviando a Make...";
+      if (!WEBHOOK_URL || WEBHOOK_URL.includes("PEGA_AQUI")) {
+        setMessage("Falta configurar la URL del webhook de Make.", true);
+        return;
+      }
 
-            try {
-                const respuesta = await fetch(WEBHOOK_URL, {
-                    method: "POST",
-                    body: datos
-                });
+      if (password !== VALID_PASS) {
+        setMessage("Contraseña incorrecta.", true);
+        return;
+      }
 
-                if (respuesta.ok) {
-                    estado.style.color = "#15803d";
-                    estado.textContent = "Enviado correctamente a Make.";
-                    form.reset();
-                } else {
-                    estado.style.color = "#b42318";
-                    estado.textContent = "Make respondió con error (" + respuesta.status + ").";
-                }
-            } catch (error) {
-                estado.style.color = "#b42318";
-                estado.textContent = "No se pudo conectar con Make.";
-            } finally {
-                btnEnviar.disabled = false;
-            }
+      if (!caption && !file) {
+        setMessage("Escribe un texto o selecciona una foto/video.", true);
+        return;
+      }
+
+      submitBtn.disabled = true;
+      setMessage("Enviando a Make...", false);
+
+      try {
+        const payload = {
+          password,
+          caption,
+          hasMedia: Boolean(file),
+          fileName: file ? file.name : "",
+          fileType: file ? file.type : "",
+          fileBase64: file ? await fileToBase64(file) : "",
+          sentAt: new Date().toISOString()
+        };
+
+        // mode: "no-cors" evita bloqueos CORS en navegadores al enviar hacia webhooks de Make
+        await fetch(WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify(payload)
         });
-    </script>
+
+        setMessage("Enviado a Make. Revisa la ejecución en tu escenario.", false);
+        form.reset();
+      } catch (err) {
+        console.error(err);
+        setMessage("No se pudo conectar con Make.", true);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>
