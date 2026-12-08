@@ -3,30 +3,181 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Subir publicación - pdlc.pet</title>
+  <title>Subir publicación · pdlc.pet</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #f4f6fb 0%, #e9eef8 100%);
+      color: #1e293b;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+
+    .header {
+      margin-bottom: 22px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #0f172a;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    input[type="password"]:focus,
+    textarea:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 86px;
+    }
+
+    .file-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #4f46e5;
+      border: none;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    button:hover:not(:disabled) {
+      background: #4338ca;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    #estado {
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      min-height: 20px;
+      color: #334155;
+    }
+
+    #estado.ok {
+      color: #15803d;
+    }
+
+    #estado.error {
+      color: #b91c1c;
+    }
+  </style>
 </head>
 <body>
-  <h2>Subir publicación</h2>
+  <main class="card">
+    <div class="header">
+      <span class="badge">pdlc.pet</span>
+      <h1>Nueva publicación</h1>
+    </div>
 
-  <form id="formPublicar">
-    <div>
-      <label>Clave:</label><br />
-      <input type="password" id="claveInput" required />
-    </div><br />
+    <form id="formPublicar">
+      <div class="field">
+        <label for="claveInput">Clave</label>
+        <input type="password" id="claveInput" placeholder="Ingresa tu clave" required />
+      </div>
 
-    <div>
-      <label>Texto:</label><br />
-      <textarea id="textoInput" rows="3" required></textarea>
-    </div><br />
+      <div class="field">
+        <label for="textoInput">Texto</label>
+        <textarea id="textoInput" placeholder="Escribe lo que quieres publicar..." required></textarea>
+      </div>
 
-    <div>
-      <label>Foto:</label><br />
-      <input type="file" id="archivoInput" accept="image/*" required />
-    </div><br />
+      <div class="field">
+        <label for="archivoInput">Foto</label>
+        <div class="file-box">
+          <input type="file" id="archivoInput" accept="image/*" required />
+        </div>
+      </div>
 
-    <button type="submit" id="btnEnviar">Publicar</button>
-    <p id="estado"></p>
-  </form>
+      <button type="submit" id="btnEnviar">Publicar</button>
+      <p id="estado"></p>
+    </form>
+  </main>
 
   <script>
     const WEBHOOK_URL = "TU_WEBHOOK_URL_AQUI";
@@ -70,6 +221,7 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       btn.disabled = true;
+      estado.className = "";
       estado.textContent = "Subiendo foto...";
 
       try {
@@ -79,9 +231,11 @@
           document.getElementById("claveInput"),
           WEBHOOK_URL
         );
-        estado.textContent = "¡Enviado!";
+        estado.className = "ok";
+        estado.textContent = "¡Enviado correctamente!";
         form.reset();
       } catch (err) {
+        estado.className = "error";
         estado.textContent = "Error: " + err.message;
       } finally {
         btn.disabled = false;
@@ -94,8 +248,8 @@
 
 ### Qué hacer ahora
 
-* **Pega ese código en `subir.html` en GitHub:** Reemplaza `TU_WEBHOOK_URL_AQUI` por el enlace de tu Webhook en Make y haz commit.
+* **Pega este código en `subir.html` en GitHub:** Cambia `TU_WEBHOOK_URL_AQUI` por el enlace de tu Webhook en Make y haz commit.
 * **Recarga `[https://pdlc.pet/subir.html](https://pdlc.pet/subir.html)`:** Espera 1–2 minutos y abre la página con `Ctrl + F5`.
 * **Prueba:** Pon tu clave, un texto nuevo y una foto nueva, y dale a **Publicar**.
 
-¿Ya tienes copiada la URL de tu Webhook de Make para ponerla ahí?
+¿Ya pegaste tu URL del Webhook y probaste enviar una foto?
