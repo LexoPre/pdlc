@@ -1,31 +1,101 @@
-async function enviarPublicacion(archivoInput, textoInput, claveInput, webhookUrl) {
-  const archivo = archivoInput.files[0];
-  if (!archivo) {
-    alert("Elige una foto antes de enviar.");
-    return;
-  }
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subir publicación - pdlc.pet</title>
+</head>
+<body>
+  <h2>Subir publicación</h2>
 
-  const formData = new FormData();
-  formData.append("file", archivo);
-  formData.append("upload_preset", "subida");
+  <form id="formPublicar">
+    <div>
+      <label>Clave:</label><br />
+      <input type="password" id="claveInput" required />
+    </div><br />
 
-  const resCloudinary = await fetch("https://api.cloudinary.com/v1_1/vsuodud8/image/upload", {
-    method: "POST",
-    body: formData
-  });
+    <div>
+      <label>Texto:</label><br />
+      <textarea id="textoInput" rows="3" required></textarea>
+    </div><br />
 
-  const dataCloudinary = await resCloudinary.json();
-  if (!dataCloudinary.secure_url) {
-    throw new Error("No se obtuvo el enlace de Cloudinary.");
-  }
+    <div>
+      <label>Foto:</label><br />
+      <input type="file" id="archivoInput" accept="image/*" required />
+    </div><br />
 
-  await fetch(webhookUrl, {
-    method: "POST",
-    mode: "no-cors",
-    body: JSON.stringify({
-      password: claveInput.value,
-      text: textoInput.value,
-      imageUrl: dataCloudinary.secure_url
-    })
-  });
-}
+    <button type="submit" id="btnEnviar">Publicar</button>
+    <p id="estado"></p>
+  </form>
+
+  <script>
+    const WEBHOOK_URL = "TU_WEBHOOK_URL_AQUI";
+
+    async function enviarPublicacion(archivoInput, textoInput, claveInput, webhookUrl) {
+      const archivo = archivoInput.files[0];
+      if (!archivo) {
+        alert("Elige una foto antes de enviar.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", archivo);
+      formData.append("upload_preset", "subida");
+
+      const resCloudinary = await fetch("https://api.cloudinary.com/v1_1/vsuodud8/image/upload", {
+        method: "POST",
+        body: formData
+      });
+
+      const dataCloudinary = await resCloudinary.json();
+      if (!dataCloudinary.secure_url) {
+        throw new Error("No se obtuvo el enlace de Cloudinary.");
+      }
+
+      await fetch(webhookUrl, {
+        method: "POST",
+        mode: "no-cors",
+        body: JSON.stringify({
+          password: claveInput.value,
+          text: textoInput.value,
+          imageUrl: dataCloudinary.secure_url
+        })
+      });
+    }
+
+    const form = document.getElementById("formPublicar");
+    const estado = document.getElementById("estado");
+    const btn = document.getElementById("btnEnviar");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      estado.textContent = "Subiendo foto...";
+
+      try {
+        await enviarPublicacion(
+          document.getElementById("archivoInput"),
+          document.getElementById("textoInput"),
+          document.getElementById("claveInput"),
+          WEBHOOK_URL
+        );
+        estado.textContent = "¡Enviado!";
+        form.reset();
+      } catch (err) {
+        estado.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
+```[cite: 16]
+
+### Qué hacer ahora
+
+* **Pega ese código en `subir.html` en GitHub:** Reemplaza `TU_WEBHOOK_URL_AQUI` por el enlace de tu Webhook en Make y haz commit.
+* **Recarga `[https://pdlc.pet/subir.html](https://pdlc.pet/subir.html)`:** Espera 1–2 minutos y abre la página con `Ctrl + F5`.
+* **Prueba:** Pon tu clave, un texto nuevo y una foto nueva, y dale a **Publicar**.
+
+¿Ya tienes copiada la URL de tu Webhook de Make para ponerla ahí?
