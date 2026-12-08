@@ -181,6 +181,8 @@
 
   <script>
     const WEBHOOK_URL = "https://hook.us2.make.com/b5hwcge8wew6p0ahbwtsdrhgfx8xje4l";
+    const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/vsuodud8/image/upload";
+    const UPLOAD_PRESET = "subida";
 
     async function enviarPublicacion(archivoInput, textoInput, claveInput, webhookUrl) {
       const archivo = archivoInput.files[0];
@@ -191,9 +193,9 @@
 
       const formData = new FormData();
       formData.append("file", archivo);
-      formData.append("upload_preset", "subida");
+      formData.append("upload_preset", UPLOAD_PRESET);
 
-      const resCloudinary = await fetch("https://api.cloudinary.com/v1_1/vsuodud8/image/upload", {
+      const resCloudinary = await fetch(CLOUDINARY_URL, {
         method: "POST",
         body: formData
       });
@@ -244,3 +246,7 @@
   </script>
 </body>
 </html>
+```[cite: 16, 17]
+
+* **Pega en `subir.html` y haz commit:** Espera 1–2 minutos y recarga la página con `Ctrl + F5`.
+* **Prueba:** Pon tu clave `k6j5g2k`, texto nuevo y foto nueva, y dale a **Publicar**.
