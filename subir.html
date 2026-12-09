@@ -3,150 +3,77 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Subir publicación · pdlc.pet</title>
+  <title>Nueva publicación · pdlc.pet</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(135deg, #f4f6fb 0%, #e9eef8 100%);
-      color: #1e293b;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #f4f6fb 0%, #e9eef8 100%); color: #1e293b;
     }
-
     .card {
-      width: 100%;
-      max-width: 440px;
-      background: #ffffff;
-      border-radius: 18px;
-      padding: 28px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-      border: 1px solid #e2e8f0;
+      width: 100%; max-width: 480px; background: #fff; border: 1px solid #e2e8f0;
+      border-radius: 20px; padding: 28px; box-shadow: 0 14px 40px rgba(15,23,42,.09);
     }
-
-    .header {
-      margin-bottom: 22px;
-    }
-
+    .header { margin-bottom: 24px; }
     .badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      color: #4f46e5;
-      background: #eef2ff;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
+      display: inline-block; font-size: 12px; font-weight: 700; color: #4f46e5;
+      background: #eef2ff; padding: 5px 11px; border-radius: 999px; margin-bottom: 10px;
     }
-
-    h1 {
-      font-size: 22px;
-      font-weight: 700;
-      color: #0f172a;
+    h1 { font-size: 24px; line-height: 1.2; font-weight: 750; color: #0f172a; }
+    .subtitle { margin-top: 7px; color: #64748b; font-size: 13px; line-height: 1.5; }
+    .field { margin-bottom: 18px; }
+    label.field-label, .section-label {
+      display: block; font-size: 13px; font-weight: 700; margin-bottom: 7px; color: #334155;
     }
-
-    .field {
-      margin-bottom: 16px;
+    input[type="password"], textarea {
+      width: 100%; padding: 12px 14px; font-size: 14px; font-family: inherit; color: #0f172a;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 11px;
+      transition: border-color .2s, box-shadow .2s, background .2s;
     }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #334155;
+    input[type="password"]:focus, textarea:focus {
+      outline: none; background: #fff; border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99,102,241,.13);
     }
-
-    input[type="password"],
-    textarea {
-      width: 100%;
-      padding: 11px 13px;
-      font-size: 14px;
-      font-family: inherit;
-      color: #0f172a;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    textarea { resize: vertical; min-height: 100px; }
+    .file-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 11px; padding: 13px; }
+    input[type="file"] { width: 100%; font-size: 13px; color: #475569; }
+    .channels { margin: 2px 0 20px; }
+    .channels-help { color: #64748b; font-size: 12px; margin: -2px 0 10px; }
+    .channel-list { display: grid; grid-template-columns: 1fr; gap: 9px; }
+    .channel-option {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 13px; border: 1px solid #e2e8f0; border-radius: 12px;
+      background: #fff; cursor: pointer; transition: border-color .2s, background .2s;
     }
-
-    input[type="password"]:focus,
-    textarea:focus {
-      outline: none;
-      background: #ffffff;
-      border-color: #4f46e5;
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    .channel-option:has(input:checked) { border-color: #818cf8; background: #f5f5ff; }
+    .channel-name { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 650; color: #1e293b; }
+    .channel-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: #f1f5f9; font-size: 17px; }
+    .switch { position: relative; width: 42px; height: 24px; flex: 0 0 42px; }
+    .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .slider {
+      position: absolute; inset: 0; border-radius: 999px; background: #cbd5e1;
+      transition: background .2s; cursor: pointer;
     }
-
-    textarea {
-      resize: vertical;
-      min-height: 86px;
+    .slider::before {
+      content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+      border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform .2s;
     }
-
-    .file-box {
-      background: #f8fafc;
-      border: 1px dashed #94a3b8;
-      border-radius: 10px;
-      padding: 12px;
-    }
-
-    input[type="file"] {
-      width: 100%;
-      font-size: 13px;
-      color: #475569;
-    }
-
+    .switch input:checked + .slider { background: #4f46e5; }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+    .switch input:focus-visible + .slider { outline: 3px solid rgba(99,102,241,.25); outline-offset: 2px; }
     button {
-      width: 100%;
-      margin-top: 6px;
-      padding: 12px 16px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #ffffff;
-      background: #4f46e5;
-      border: none;
-      border-radius: 11px;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
+      width: 100%; margin-top: 3px; padding: 13px 16px; font-size: 15px; font-weight: 700;
+      color: #fff; background: #4f46e5; border: 0; border-radius: 11px; cursor: pointer;
+      transition: background .2s, transform .1s;
     }
-
-    button:hover:not(:disabled) {
-      background: #4338ca;
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.99);
-    }
-
-    button:disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    #estado {
-      margin-top: 14px;
-      font-size: 13px;
-      font-weight: 500;
-      text-align: center;
-      min-height: 20px;
-      color: #334155;
-    }
-
-    #estado.ok {
-      color: #15803d;
-    }
-
-    #estado.error {
-      color: #b91c1c;
-    }
+    button:hover:not(:disabled) { background: #4338ca; }
+    button:active:not(:disabled) { transform: scale(.99); }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    #estado { margin-top: 14px; font-size: 13px; font-weight: 600; text-align: center; min-height: 20px; color: #334155; line-height: 1.45; }
+    #estado.ok { color: #15803d; }
+    #estado.error { color: #b91c1c; }
+    @media (max-width: 420px) { body { padding: 14px; } .card { padding: 22px 18px; } h1 { font-size: 22px; } }
   </style>
 </head>
 <body>
@@ -154,28 +81,48 @@
     <div class="header">
       <span class="badge">pdlc.pet</span>
       <h1>Nueva publicación</h1>
+      <p class="subtitle">Escribe tu publicación, elige las redes y sube tu foto.</p>
     </div>
 
     <form id="formPublicar">
       <div class="field">
-        <label for="claveInput">Clave</label>
-        <input type="password" id="claveInput" placeholder="Ingresa tu clave" required />
+        <label class="field-label" for="claveInput">Clave</label>
+        <input type="password" id="claveInput" placeholder="Ingresa tu clave" required autocomplete="current-password" />
       </div>
 
       <div class="field">
-        <label for="textoInput">Texto</label>
+        <label class="field-label" for="textoInput">Texto</label>
         <textarea id="textoInput" placeholder="Escribe lo que quieres publicar..." required></textarea>
       </div>
 
       <div class="field">
-        <label for="archivoInput">Foto</label>
+        <label class="field-label" for="archivoInput">Foto</label>
         <div class="file-box">
           <input type="file" id="archivoInput" accept="image/*" required />
         </div>
       </div>
 
+      <section class="channels" aria-labelledby="redesLabel">
+        <span class="section-label" id="redesLabel">Publicar en</span>
+        <p class="channels-help">Activa las redes donde quieres publicar esta foto.</p>
+        <div class="channel-list">
+          <label class="channel-option" for="tiktokInput">
+            <span class="channel-name"><span class="channel-icon">♪</span> TikTok</span>
+            <span class="switch"><input type="checkbox" id="tiktokInput" checked /><span class="slider"></span></span>
+          </label>
+          <label class="channel-option" for="instagramInput">
+            <span class="channel-name"><span class="channel-icon">◎</span> Instagram</span>
+            <span class="switch"><input type="checkbox" id="instagramInput" /><span class="slider"></span></span>
+          </label>
+          <label class="channel-option" for="facebookInput">
+            <span class="channel-name"><span class="channel-icon">f</span> Facebook</span>
+            <span class="switch"><input type="checkbox" id="facebookInput" /><span class="slider"></span></span>
+          </label>
+        </div>
+      </section>
+
       <button type="submit" id="btnEnviar">Publicar</button>
-      <p id="estado"></p>
+      <p id="estado" role="status" aria-live="polite"></p>
     </form>
   </main>
 
@@ -184,34 +131,42 @@
     const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/vsuodud8/image/upload";
     const UPLOAD_PRESET = "subida";
 
-    async function enviarPublicacion(archivoInput, textoInput, claveInput, webhookUrl) {
-      const archivo = archivoInput.files[0];
-      if (!archivo) {
-        alert("Elige una foto antes de enviar.");
-        return;
+    async function enviarPublicacion() {
+      const archivo = document.getElementById("archivoInput").files[0];
+      const texto = document.getElementById("textoInput").value.trim();
+      const clave = document.getElementById("claveInput").value;
+      const canales = {
+        tiktok: document.getElementById("tiktokInput").checked,
+        instagram: document.getElementById("instagramInput").checked,
+        facebook: document.getElementById("facebookInput").checked
+      };
+
+      if (!archivo) throw new Error("Elige una foto antes de enviar.");
+      if (!texto) throw new Error("Escribe el texto de la publicación.");
+      if (!canales.tiktok && !canales.instagram && !canales.facebook) {
+        throw new Error("Activa al menos una red social.");
       }
 
       const formData = new FormData();
       formData.append("file", archivo);
       formData.append("upload_preset", UPLOAD_PRESET);
 
-      const resCloudinary = await fetch(CLOUDINARY_URL, {
-        method: "POST",
-        body: formData
-      });
-
+      const resCloudinary = await fetch(CLOUDINARY_URL, { method: "POST", body: formData });
       const dataCloudinary = await resCloudinary.json();
-      if (!dataCloudinary.secure_url) {
-        throw new Error("No se obtuvo el enlace de Cloudinary.");
+      if (!resCloudinary.ok || !dataCloudinary.secure_url) {
+        throw new Error(dataCloudinary.error?.message || "No se pudo subir la foto a Cloudinary.");
       }
 
-      await fetch(webhookUrl, {
+      await fetch(WEBHOOK_URL, {
         method: "POST",
         mode: "no-cors",
         body: JSON.stringify({
-          password: claveInput.value,
-          text: textoInput.value,
-          imageUrl: dataCloudinary.secure_url
+          password: clave,
+          text: texto,
+          imageUrl: dataCloudinary.secure_url,
+          tiktok: canales.tiktok,
+          instagram: canales.instagram,
+          facebook: canales.facebook
         })
       });
     }
@@ -224,18 +179,13 @@
       e.preventDefault();
       btn.disabled = true;
       estado.className = "";
-      estado.textContent = "Subiendo foto...";
-
+      estado.textContent = "Subiendo foto y enviando publicación...";
       try {
-        await enviarPublicacion(
-          document.getElementById("archivoInput"),
-          document.getElementById("textoInput"),
-          document.getElementById("claveInput"),
-          WEBHOOK_URL
-        );
+        await enviarPublicacion();
         estado.className = "ok";
-        estado.textContent = "¡Enviado correctamente!";
+        estado.textContent = "¡Enviado correctamente! Revisa las redes seleccionadas.";
         form.reset();
+        document.getElementById("tiktokInput").checked = true;
       } catch (err) {
         estado.className = "error";
         estado.textContent = "Error: " + err.message;
@@ -246,7 +196,3 @@
   </script>
 </body>
 </html>
-```[cite: 16, 17]
-
-* **Pega en `subir.html` y haz commit:** Espera 1–2 minutos y recarga la página con `Ctrl + F5`.
-* **Prueba:** Pon tu clave `k6j5g2k`, texto nuevo y foto nueva, y dale a **Publicar**.
