@@ -185,7 +185,7 @@
       try {
         resultado = await respuesta.json();
       } catch (error) {
-        throw new Error(""Clave incorrecta. Contacta al administrador."");
+        throw new Error("Clave incorrecta. Contacta al administrador.");
       }
 
       if (!respuesta.ok || resultado.success === false || resultado.ok === false) {
