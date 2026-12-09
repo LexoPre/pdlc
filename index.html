@@ -126,12 +126,39 @@
 
         /* Header / Logo a la izquierda del título con amplio espacio arriba y abajo */
         header {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 26px;
             padding: 64px 12px 44px;
             text-align: left;
+        }
+
+        /* Acceso pequeño al formulario de publicaciones */
+        .btn-publicar-acceso {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 10px;
+            border: 1px solid var(--badge-border);
+            border-radius: 999px;
+            background: var(--card-bg);
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 700;
+            line-height: 1;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .btn-publicar-acceso:hover {
+            background: var(--social-hover);
+            color: var(--text-main);
+            transform: translateY(-1px);
         }
 
         .logo-box {
@@ -433,7 +460,13 @@
             }
             header {
                 gap: 18px;
-                padding: 50px 8px 36px;
+                padding: 58px 8px 36px;
+            }
+            .btn-publicar-acceso {
+                top: 7px;
+                right: 8px;
+                padding: 6px 9px;
+                font-size: 0.72rem;
             }
             .logo-box {
                 width: 62px;
@@ -638,8 +671,9 @@
     <div class="container">
         <!-- Encabezado con Logo a la izquierda del título -->
         <header>
+            <a class="btn-publicar-acceso" href="subir.html" aria-label="Abrir formulario para publicar en redes">＋ Publicar</a>
             <div class="logo-box">
-                <img src="fotos/Logo.jpeg" alt="PDLC-PET Logo" onerror="this.parentElement.innerHTML='<span>🪵</span>'">
+                <img src="fotos/Logo.jpg?v=2" alt="PDLC-PET Logo">
             </div>
             <div class="brand-text">
                 <h1>PDLC-PET</h1>
