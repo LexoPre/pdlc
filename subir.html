@@ -178,21 +178,21 @@
           })
         });
       } catch (error) {
-        throw new Error("No se pudo leer la respuesta de Make. Falta configurar la respuesta CORS en Make.");
+        throw new Error("No se pudo leer la respuesta por falta de configuración.");
       }
 
       let resultado;
       try {
         resultado = await respuesta.json();
       } catch (error) {
-        throw new Error("Make no devolvió una respuesta válida. Configura el módulo Webhook response.");
+        throw new Error(""Clave incorrecta. Contacta al administrador."");
       }
 
       if (!respuesta.ok || resultado.success === false || resultado.ok === false) {
         throw new Error(resultado.message || resultado.error || "Contraseña incorrecta o publicación rechazada.");
       }
       if (resultado.success !== true && resultado.ok !== true) {
-        throw new Error("Make no confirmó la publicación. Revisa el módulo Webhook response.");
+        throw new Error("No se confirmó la publicación.");
       }
     }
 
