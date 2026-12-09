@@ -44,12 +44,16 @@
     .channel-option {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 12px 13px; border: 1px solid #e2e8f0; border-radius: 12px;
-      background: #fff; cursor: pointer; transition: border-color .2s, background .2s;
+      background: #fff; transition: border-color .2s, background .2s;
     }
     .channel-option:has(input:checked) { border-color: #818cf8; background: #f5f5ff; }
-    .channel-name { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 650; color: #1e293b; }
+    .channel-name { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 650; color: #1e293b; text-decoration: none; }
+    .channel-name:hover { color: #4f46e5; text-decoration: underline; }
+    .switch { display: block; cursor: pointer; }
+    .back-link { display: block; margin-top: 15px; text-align: center; color: #64748b; font-size: 13px; font-weight: 650; text-decoration: none; }
+    .back-link:hover { color: #4f46e5; text-decoration: underline; }
     .channel-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: #f1f5f9; font-size: 17px; }
-    .switch { position: relative; width: 42px; height: 24px; flex: 0 0 42px; }
+    .switch { position: relative; width: 42px; height: 24px; flex: 0 0 42px; cursor: pointer; }
     .switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
     .slider {
       position: absolute; inset: 0; border-radius: 999px; background: #cbd5e1;
@@ -106,23 +110,24 @@
         <span class="section-label" id="redesLabel">Publicar en</span>
         <p class="channels-help">Activa las redes donde quieres publicar esta foto.</p>
         <div class="channel-list">
-          <label class="channel-option" for="tiktokInput">
-            <span class="channel-name"><span class="channel-icon">♪</span> TikTok</span>
-            <span class="switch"><input type="checkbox" id="tiktokInput" checked /><span class="slider"></span></span>
-          </label>
-          <label class="channel-option" for="instagramInput">
-            <span class="channel-name"><span class="channel-icon">◎</span> Instagram</span>
-            <span class="switch"><input type="checkbox" id="instagramInput" /><span class="slider"></span></span>
-          </label>
-          <label class="channel-option" for="facebookInput">
-            <span class="channel-name"><span class="channel-icon">f</span> Facebook</span>
-            <span class="switch"><input type="checkbox" id="facebookInput" /><span class="slider"></span></span>
-          </label>
+          <div class="channel-option">
+            <a class="channel-name" href="https://www.tiktok.com/@pdlc.pet" target="_blank" rel="noopener noreferrer"><span class="channel-icon">♪</span> TikTok</a>
+            <label class="switch"><input type="checkbox" id="tiktokInput" checked /><span class="slider"></span></label>
+          </div>
+          <div class="channel-option">
+            <a class="channel-name" href="https://www.instagram.com/pdlc_pet?hvrq=bmp0dHdlaG5hNDRh" target="_blank" rel="noopener noreferrer"><span class="channel-icon">◎</span> Instagram</a>
+            <label class="switch"><input type="checkbox" id="instagramInput" /><span class="slider"></span></label>
+          </div>
+          <div class="channel-option">
+            <a class="channel-name" href="https://www.facebook.com/share/1FPCjxGh5o/" target="_blank" rel="noopener noreferrer"><span class="channel-icon">f</span> Facebook</a>
+            <label class="switch"><input type="checkbox" id="facebookInput" /><span class="slider"></span></label>
+          </div>
         </div>
       </section>
 
       <button type="submit" id="btnEnviar">Publicar</button>
       <p id="estado" role="status" aria-live="polite"></p>
+      <a class="back-link" href="https://pdlc.pet/">← Volver a pdlc.pet</a>
     </form>
   </main>
 
@@ -157,18 +162,38 @@
         throw new Error(dataCloudinary.error?.message || "No se pudo subir la foto a Cloudinary.");
       }
 
-      await fetch(WEBHOOK_URL, {
-        method: "POST",
-        mode: "no-cors",
-        body: JSON.stringify({
-          password: clave,
-          text: texto,
-          imageUrl: dataCloudinary.secure_url,
-          tiktok: canales.tiktok,
-          instagram: canales.instagram,
-          facebook: canales.facebook
-        })
-      });
+      let respuesta;
+      try {
+        respuesta = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
+          body: JSON.stringify({
+            password: clave,
+            text: texto,
+            imageUrl: dataCloudinary.secure_url,
+            tiktok: canales.tiktok,
+            instagram: canales.instagram,
+            facebook: canales.facebook
+          })
+        });
+      } catch (error) {
+        throw new Error("No se pudo leer la respuesta de Make. Falta configurar la respuesta CORS en Make.");
+      }
+
+      let resultado;
+      try {
+        resultado = await respuesta.json();
+      } catch (error) {
+        throw new Error("Make no devolvió una respuesta válida. Configura el módulo Webhook response.");
+      }
+
+      if (!respuesta.ok || resultado.success === false || resultado.ok === false) {
+        throw new Error(resultado.message || resultado.error || "Contraseña incorrecta o publicación rechazada.");
+      }
+      if (resultado.success !== true && resultado.ok !== true) {
+        throw new Error("Make no confirmó la publicación. Revisa el módulo Webhook response.");
+      }
     }
 
     const form = document.getElementById("formPublicar");
@@ -183,7 +208,7 @@
       try {
         await enviarPublicacion();
         estado.className = "ok";
-        estado.textContent = "¡Enviado correctamente! Revisa las redes seleccionadas.";
+        estado.textContent = "¡Publicado correctamente! Revisa las redes seleccionadas.";
         form.reset();
         document.getElementById("tiktokInput").checked = true;
       } catch (err) {
